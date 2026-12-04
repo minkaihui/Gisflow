@@ -1,0 +1,3 @@
+﻿timestamp	commit	skill	old_score	new_score	status	dimension	note	eval_mode
+2026-12-04T12:00:00+0800	baseline	gisflow	-	76.6	baseline	整体架构/实测表现	方案文档第五节 8 维 rubric 基线（dry_run）；阶段一固化为空、冷启动路径未端到端实测，模块 1 起补齐	dry_run
+2026-12-04T14:37:35+0800	baseline	gisflow	76.6	85.2	keep	整体架构/实测表现	tests:159passed+4xfailed;独立子agent 8维rubric full_test 重评;阶段一闭环落地;冷启动端到端仍缺实测	full_test

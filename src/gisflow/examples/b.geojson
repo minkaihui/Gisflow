@@ -1,0 +1,8 @@
+{
+  "type": "FeatureCollection",
+  "name": "plan_demo",
+  "crs": {"type": "name", "properties": {"name": "EPSG:4326"}},
+  "features": [
+    {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[2,2],[6,2],[6,6],[2,6],[2,2]]]}, "properties": {"plan_id": "P-01", "level": "限制建设"}}
+  ]
+}

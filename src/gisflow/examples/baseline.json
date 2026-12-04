@@ -1,0 +1,10 @@
+{
+  "_说明": "与 examples 真实数据匹配的黄金基线：擦除后要素数与 CRS 的确定性不变量。",
+  "expected_crs": "EPSG:4326",
+  "min_count": 1,
+  "max_count": 10,
+  "baseline_count": 3,
+  "no_empty_geom": true,
+  "bbox_within_a": true,
+  "max_field_len": 10
+}

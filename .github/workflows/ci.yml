@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 安装包与开发依赖
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      # 沙箱里曾遇到损坏的 pylama 插件让 pytest 在收集阶段就崩，
+      # 这里显式禁用第三方插件自动加载，保证测试只依赖本仓库代码。
+      - name: 单元测试
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: python -m pytest -q
+
+      # P2 落地：把深度分析里最能防回归的语义反例（CRS 错位、空转基线键、
+      # manifest 覆盖、几何类型、经纬度缓冲、谓词白名单）单独再跑一遍。
+      - name: 语义反例回归
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: python -m pytest tests/test_semantic_bugs.py -q
+
+      # 阶段一固化（ADR-10/11）：append-only、事实来自 manifest、规避规则绑定真实门禁。
+      - name: 经验层回归
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: python -m pytest tests/test_experience.py -q
+
+      - name: 落地自检
+        run: python -m gisflow doctor
+
+      - name: 零 QGIS 真跑固定流程
+        run: python -m gisflow demo --output /tmp/gisflow_ci/demo.geojson
+
+      - name: 独立核验成果几何与四类证据
+        run: |
+          python - <<'PY'
+          import glob, json
+          from shapely.geometry import shape
+          p = "/tmp/gisflow_ci/demo.geojson"
+          d = json.load(open(p, encoding="utf-8"))
+          areas = [shape(f["geometry"]).area for f in d["features"]]
+          assert len(areas) == 3, areas
+          assert abs(sum(areas) - 46.0) < 1e-9, areas
+          mans = glob.glob("/tmp/gisflow_ci/manifest*.json")
+          assert len(mans) == 1, mans
+          m = json.load(open(mans[0], encoding="utf-8"))
+          assert m["assert"] == "PASS" and m["op"] == "erase"
+          assert m["input_a_sha256_16"] and m["output_sha256_16"]
+          print("几何核验通过:", areas, "总面积", sum(areas))
+          PY
+
+      - name: 构建 wheel 并确认示例数据随包分发
+        run: |
+          python -m pip wheel . --no-deps -w /tmp/gisflow_wheel
+          python - <<'PY'
+          import glob, zipfile
+          w = glob.glob("/tmp/gisflow_wheel/*.whl")[0]
+          names = zipfile.ZipFile(w).namelist()
+          need = ["gisflow/examples/a.geojson", "gisflow/examples/b.geojson",
+                  "gisflow/examples/contract.json", "gisflow/examples/baseline.json"]
+          missing = [n for n in need if n not in names]
+          assert not missing, "wheel 缺示例数据: %s" % missing
+          print("wheel 示例数据完整:", [n for n in names if "/examples/" in n])
+          PY
+
+      - name: 跨 AI 分发副本一致性
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          base = Path("AGENTS.md").read_bytes()
+          for f in ("CLAUDE.md", "GEMINI.md", ".cursorrules"):
+              assert Path(f).read_bytes() == base, "分发副本与 AGENTS.md 不一致: " + f
+          print("AGENTS.md / CLAUDE.md / GEMINI.md / .cursorrules 字节一致")
+          PY

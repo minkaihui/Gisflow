@@ -1,0 +1,10 @@
+{
+  "type": "FeatureCollection",
+  "name": "county_demo",
+  "crs": {"type": "name", "properties": {"name": "EPSG:4326"}},
+  "features": [
+    {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[0,0],[4,0],[4,4],[0,4],[0,0]]]}, "properties": {"gb": 1101, "name": "甲区"}},
+    {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[6,0],[10,0],[10,4],[6,4],[6,0]]]}, "properties": {"gb": 1102, "name": "乙区"}},
+    {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[2,6],[8,6],[8,9],[2,9],[2,6]]]}, "properties": {"gb": 1103, "name": "丙区"}}
+  ]
+}

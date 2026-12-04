@@ -1,0 +1,14 @@
+include README.md LICENSE pyproject.toml AGENTS.md INDEX.md START-HERE.md CLAUDE.md GEMINI.md .cursorrules ARCHITECTURE.md
+recursive-include src/gisflow/examples *.geojson *.json
+recursive-include src/gisflow/experience_seed *.md *.tsv
+recursive-include experience *.md *.tsv
+recursive-include docs *.md
+recursive-include examples *.geojson *.json
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include docs *.md
+recursive-include .github/workflows *.yml
+global-exclude __pycache__ *.py[cod] *.egg-info *.whl
+prune data
+prune build
+prune dist

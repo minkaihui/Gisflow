@@ -1,0 +1,13 @@
+{
+  "_说明": "与 examples/a.geojson、b.geojson 真实匹配的输入契约（不是占位示例）。expected_crs 支持单值或白名单列表。",
+  "A": {
+    "geom_type": "polygon",
+    "required_fields": ["gb"],
+    "expected_crs": ["EPSG:4326", "EPSG:4498"]
+  },
+  "B": {
+    "geom_type": "polygon",
+    "required_fields": [],
+    "expected_crs": "EPSG:4326"
+  }
+}

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gisflow"
+version = "3.5.0"
+description = "把一次成功的桌面 GIS 处理固化成参数化流程：换个对话、换个 AI、换批数据都能重复跑出成果。"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "minkaihui"}]
+keywords = ["gis", "qgis", "pyqgis", "shapely", "geojson", "workflow", "automation"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = ["shapely>=2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pyyaml>=6.0"]
+
+[project.scripts]
+gisflow = "gisflow.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/minkaihui/Gisflow"
+Issues = "https://github.com/minkaihui/Gisflow/issues"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# 关键：把内置示例数据打进 wheel，保证 pip install 之后 gisflow demo 可直接运行。
+# 缺这一段时实测 wheel 内只有 .py，干净机器装完 demo 会报 [BLOCK] 未找到 examples/。
+[tool.setuptools.package-data]
+gisflow = ["examples/*.geojson", "examples/*.json",
+           "experience_seed/*.md", "experience_seed/*.tsv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

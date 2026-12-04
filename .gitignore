@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+*.whl
+.DS_Store
+# 运行产物不入库：demo 输出、manifest、run_log 都是本机证据，不是源码
+data/output/
